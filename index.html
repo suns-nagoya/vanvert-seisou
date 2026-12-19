@@ -75,7 +75,7 @@ dt{color:var(--sub);white-space:nowrap}dd{margin:0}
 <main>
   <div id="sync" class="bar hide"></div>
   <div id="app"></div>
-  <div class="ver">v1</div>
+  <div class="ver">v2</div>
 </main>
 <script>
 'use strict';
@@ -158,12 +158,11 @@ function render() {
 }
 
 function staffHtml() {
+  let h = '<label class="f" for="staff">担当者</label>';
   if (cfg.staff.length) {
-    const opts = ['<option value="">選んでください</option>'].concat(cfg.staff.map(s => '<option' + (s === draft.staff ? ' selected' : '') + '>' + esc(s) + '</option>'));
-    if (draft.staff && !cfg.staff.includes(draft.staff)) opts.push('<option selected>' + esc(draft.staff) + '</option>');
-    return '<label class="f" for="staff">担当者</label><select id="staff" data-f="staff">' + opts.join('') + '</select>';
+    h += '<div class="chips">' + cfg.staff.map((s, i) => '<button class="chip' + (s === draft.staff ? ' on' : '') + '" data-a="pick" data-i="' + i + '">' + esc(s) + '</button>').join('') + '</div>';
   }
-  return '<label class="f" for="staff">担当者</label><input type="text" id="staff" data-f="staff" value="' + esc(draft.staff) + '" placeholder="名前" autocomplete="off">';
+  return h + '<input type="text" id="staff" data-f="staff" value="' + esc(draft.staff) + '" placeholder="' + (cfg.staff.length ? '一覧にない人は名前を入力' : '名前') + '" autocomplete="off">';
 }
 
 function startHtml(today) {
@@ -320,6 +319,8 @@ document.addEventListener('click', e => {
   if (a === 'start') {
     if (!draft.staff) { const s = $('staff'); s.focus(); s.style.borderColor = 'var(--warn)'; return; }
     draft.date = ymd(new Date()); draft.start = hm(new Date()); view = 'form'; saveDraft(); render(); window.scrollTo(0, 0);
+  } else if (a === 'pick') {
+    draft.staff = cfg.staff[i]; ls.set('vv_staff', draft.staff); if (view === 'form') saveDraft(); render();
   } else if (a === 'task') {
     const t = Object.keys(draft.tasks)[i]; draft.tasks[t] = !draft.tasks[t]; saveDraft(); render();
   } else if (a === 'note') {
