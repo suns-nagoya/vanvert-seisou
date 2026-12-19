@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>ヴァンヴェール清掃</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="清掃">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#1f6f5c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--main:#1f6f5c;--main-d:#17574a;--bg:#f4f6f5;--line:#d9dfdc;--text:#1d2925;--sub:#62706b;--warn:#b4541a;--warn-bg:#fdf1e7;--ok-bg:#e6f3ee}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;font-size:16px;line-height:1.5}
+header{background:var(--main);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px}
+header h1{margin:0;font-size:18px;font-weight:700}
+header .day{font-size:14px;opacity:.9;margin-top:2px}
+main{padding:12px 12px calc(env(safe-area-inset-bottom) + 28px);max-width:560px;margin:0 auto}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.card h2{margin:0 0 10px;font-size:15px;font-weight:700;color:var(--main-d)}
+.bar{border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:14px;border:1px solid transparent}
+.bar.warn{background:var(--warn-bg);color:var(--warn);border-color:#f1d2b8}
+.bar.ok{background:var(--ok-bg);color:var(--main-d);border-color:#c5e2d7}
+.bar.tap{cursor:pointer}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:700}
+.badge.on{background:var(--ok-bg);color:var(--main-d)}
+.badge.off{background:#eceeed;color:var(--sub)}
+button,select,input,textarea{font:inherit;color:inherit}
+.btn{display:block;width:100%;border:0;border-radius:12px;background:var(--main);color:#fff;font-size:18px;font-weight:700;padding:16px;cursor:pointer}
+.btn:active{background:var(--main-d)}
+.btn.sub{background:#fff;color:var(--main);border:1.5px solid var(--main);font-size:16px;padding:12px}
+.btn.caution{background:var(--warn)}
+label.f{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
+select,input[type=text],input[type=time],textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:#fff;font-size:16px;min-height:46px}
+textarea{min-height:80px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.task{display:flex;align-items:center;gap:12px;padding:13px 12px;border:1.5px solid var(--line);border-radius:10px;margin-bottom:8px;cursor:pointer;user-select:none;-webkit-user-select:none}
+.task .box{flex:0 0 28px;height:28px;border-radius:8px;border:2px solid #b5bfbb;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff}
+.task.on{border-color:var(--main);background:var(--ok-bg)}
+.task.on .box{background:var(--main);border-color:var(--main)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:8px 14px;font-size:15px;cursor:pointer}
+.chip.on{border-color:var(--main);background:var(--ok-bg);color:var(--main-d);font-weight:700}
+.ph{margin-bottom:12px}.ph:last-child{margin-bottom:0}
+.ph .t{font-size:14px;font-weight:700;margin-bottom:6px}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px}
+.thumb{position:relative;width:76px;height:76px;border-radius:10px;overflow:hidden;background:#eee}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb button{position:absolute;top:2px;right:2px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:15px;line-height:1;cursor:pointer}
+.add{width:76px;height:76px;border-radius:10px;border:1.5px dashed #9fb0aa;background:#fafcfb;color:var(--main);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;cursor:pointer}
+.add b{font-size:24px;line-height:1;font-weight:400}
+.add input{display:none}
+.done{text-align:center;padding:22px 14px}
+.done .mark{width:64px;height:64px;border-radius:50%;background:var(--main);color:#fff;font-size:34px;line-height:64px;margin:0 auto 10px}
+.done h2{font-size:19px;color:var(--text);margin:0 0 6px}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px;text-align:left}
+dt{color:var(--sub);white-space:nowrap}dd{margin:0}
+.link{background:none;border:0;color:var(--main);text-decoration:underline;font-size:15px;padding:10px;cursor:pointer}
+.center{text-align:center}
+.ver{text-align:center;color:#9aa6a2;font-size:12px;margin-top:8px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">ヴァンヴェール清掃</h1>
+  <div class="day" id="today"></div>
+</header>
+<main>
+  <div id="sync" class="bar hide"></div>
+  <div id="app"></div>
+  <div class="ver">v1</div>
+</main>
+<script>
+'use strict';
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbwIRKUpdezy3U9Ur8QAk3GEgCi150c1b8feOgKiB6UtykrcwNELYCh9dKeYs6c-4VMP/exec';
+const WD = '日月火水木金土';
+const KINDS = [['before', 'ゴミステーション（作業前）'], ['after', 'ゴミステーション（作業後）'], ['other', '回収されなかったゴミ・その他']];
+const DEF = {
+  property: 'ヴァンヴェール名古屋', staff: [], weekdays: [2, 3, 5],
+  tasks: ['全フロア・1階共用部の掃除機がけ', 'チラシの廃棄', 'ゴミステーションの清掃', '駐車場のゴミ管理'],
+  noteTypes: ['回収されなかったゴミ', '破損', '汚れ', '不法投棄', 'その他'],
+  holidays: ['2027-01-01', '2027-01-11', '2027-02-11', '2027-02-23', '2027-03-21', '2027-03-22', '2027-04-29', '2027-05-03', '2027-05-04', '2027-05-05', '2027-07-19', '2027-08-11', '2027-09-20', '2027-09-23', '2027-10-11', '2027-11-03', '2027-11-23']
+};
+
+/* ---------- 小道具 ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const p2 = n => String(n).padStart(2, '0');
+const ymd = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+const hm = d => p2(d.getHours()) + ':' + p2(d.getMinutes());
+const toD = s => { const p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); };
+const addDays = (s, n) => { const d = toD(s); d.setDate(d.getDate() + n); return ymd(d); };
+const wd = s => toD(s).getDay();
+const jdate = s => { const d = toD(s); return (d.getMonth() + 1) + '月' + d.getDate() + '日（' + WD[d.getDay()] + '）'; };
+const ls = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+
+/* ---------- スマホの中の保存場所（IndexedDB） ---------- */
+const dbp = new Promise((res, rej) => {
+  const r = indexedDB.open('vanvert-seisou', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('kv');
+  r.onsuccess = () => res(r.result);
+  r.onerror = () => rej(r.error);
+});
+async function kget(k) { const db = await dbp; return new Promise((res, rej) => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
+async function kset(k, v) { const db = await dbp; return new Promise((res, rej) => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); }); }
+async function kdel(k) { const db = await dbp; return new Promise((res, rej) => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').delete(k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); }); }
+
+/* ---------- 清掃日（祝日は次の営業日へ振替） ---------- */
+function schedule(start, end, weekdays, holidays) {
+  const hol = new Set(holidays), set = new Map(), base = [];
+  for (let d = addDays(start, -14), e = addDays(end, 14); d <= e; d = addDays(d, 1)) if (weekdays.includes(wd(d))) base.push(d);
+  base.forEach(x => { if (!hol.has(x)) set.set(x, ''); });
+  base.forEach(x => {
+    if (!hol.has(x)) return;
+    let t = addDays(x, 1);
+    while (wd(t) === 0 || wd(t) === 6 || hol.has(t) || set.has(t)) t = addDays(t, 1);
+    set.set(t, x);
+  });
+  return [...set.keys()].filter(k => k >= start && k <= end).sort().map(k => ({ date: k, from: set.get(k) }));
+}
+function planOf(date) { return schedule(date, date, cfg.weekdays, cfg.holidays)[0] || null; }
+
+/* ---------- 状態 ---------- */
+let cfg = Object.assign({}, DEF, ls.get('vv_cfg') || {});
+let draft = null;      // 入力中の記録
+let queue = [];        // 報告済みの記録（未送信・送信済み）
+let view = 'start';    // start / form / done
+let askConfirm = false;
+let syncing = false;
+let lastSync = '';
+let syncErr = '';
+
+function newDraft() {
+  const t = {}; cfg.tasks.forEach(x => t[x] = false);
+  return { id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), date: ymd(new Date()), staff: ls.get('vv_staff') || '', start: '', end: '', tasks: t, notes: [], memo: '', photos: [] };
+}
+let saveTimer = 0;
+function saveDraft() { clearTimeout(saveTimer); saveTimer = setTimeout(() => { if (draft) kset('draft', draft).catch(storeErr); }, 150); }
+function storeErr() { showBar('warn', 'スマホへの保存に失敗しました。空き容量を確認してください。'); }
+
+/* ---------- 画面 ---------- */
+function render() {
+  const today = ymd(new Date());
+  $('title').textContent = cfg.property + ' 清掃';
+  $('today').textContent = jdate(today);
+  const app = $('app');
+  if (view === 'start') app.innerHTML = startHtml(today);
+  else if (view === 'form') app.innerHTML = formHtml(today);
+  else app.innerHTML = doneHtml(today);
+  renderSync();
+}
+
+function staffHtml() {
+  if (cfg.staff.length) {
+    const opts = ['<option value="">選んでください</option>'].concat(cfg.staff.map(s => '<option' + (s === draft.staff ? ' selected' : '') + '>' + esc(s) + '</option>'));
+    if (draft.staff && !cfg.staff.includes(draft.staff)) opts.push('<option selected>' + esc(draft.staff) + '</option>');
+    return '<label class="f" for="staff">担当者</label><select id="staff" data-f="staff">' + opts.join('') + '</select>';
+  }
+  return '<label class="f" for="staff">担当者</label><input type="text" id="staff" data-f="staff" value="' + esc(draft.staff) + '" placeholder="名前" autocomplete="off">';
+}
+
+function startHtml(today) {
+  const p = planOf(today);
+  const badge = p ? '<span class="badge on">今日は清掃日です' + (p.from ? '（' + jdate(p.from) + 'の振替）' : '') + '</span>'
+    : '<span class="badge off">今日は清掃日ではありません</span>';
+  return '<div class="card">' + badge + '<div style="height:12px"></div>' + staffHtml() + '</div>'
+    + '<button class="btn" data-a="start">清掃を開始する</button>';
+}
+
+function formHtml(today) {
+  let h = '';
+  if (draft.date !== today) h += '<div class="bar warn">' + jdate(draft.date) + 'の記録が、まだ報告されていません。内容を確かめて報告してください。</div>';
+  h += '<div class="card"><h2>時間と担当者</h2><div class="row2">'
+    + '<div><label class="f" for="start">開始</label><input type="time" id="start" data-f="start" value="' + esc(draft.start) + '"></div>'
+    + '<div><label class="f" for="end">終了</label><input type="time" id="end" data-f="end" value="' + esc(draft.end) + '"></div></div>'
+    + '<div style="font-size:13px;color:var(--sub);margin:6px 0 10px">終了は空欄のままでOK。報告したときの時刻が入ります。</div>'
+    + staffHtml() + '</div>';
+
+  h += '<div class="card"><h2>作業チェック</h2>';
+  Object.keys(draft.tasks).forEach((t, i) => {
+    h += '<div class="task' + (draft.tasks[t] ? ' on' : '') + '" data-a="task" data-i="' + i + '" role="checkbox" aria-checked="' + !!draft.tasks[t] + '"><span class="box">' + (draft.tasks[t] ? '✓' : '') + '</span><span>' + esc(t) + '</span></div>';
+  });
+  h += '</div>';
+
+  h += '<div class="card"><h2>写真</h2>';
+  KINDS.forEach(([k, label]) => {
+    h += '<div class="ph"><div class="t">' + label + '</div><div class="thumbs">';
+    draft.photos.forEach((p, i) => { if (p.kind === k) h += '<div class="thumb"><img src="' + p.data + '" alt=""><button data-a="delphoto" data-i="' + i + '" aria-label="削除">×</button></div>'; });
+    h += '<label class="add"><b>＋</b>撮る<input type="file" accept="image/*" capture="environment" data-kind="' + k + '"></label></div></div>';
+  });
+  h += '</div>';
+
+  h += '<div class="card"><h2>気づいたこと</h2><div class="chips">';
+  cfg.noteTypes.forEach((n, i) => { h += '<button class="chip' + (draft.notes.includes(n) ? ' on' : '') + '" data-a="note" data-i="' + i + '">' + esc(n) + '</button>'; });
+  h += '</div><textarea data-f="memo" placeholder="くわしい内容（場所・状況など）">' + esc(draft.memo) + '</textarea></div>';
+
+  const undone = Object.keys(draft.tasks).filter(t => !draft.tasks[t]).length;
+  if (askConfirm) {
+    h += '<div class="bar warn">チェックのない作業が ' + undone + ' 件あります。このまま報告しますか？</div>'
+      + '<button class="btn caution" data-a="submit2">このまま報告する</button><div class="center"><button class="link" data-a="back">もどって確認する</button></div>';
+  } else {
+    h += '<div id="err" class="bar warn hide"></div><button class="btn" data-a="submit">報告する</button>';
+  }
+  return h;
+}
+
+function doneHtml(today) {
+  const r = queue.filter(x => x.date === today).slice(-1)[0] || queue.slice(-1)[0];
+  let h = '<div class="card done"><div class="mark">✓</div><h2>報告を保存しました</h2>';
+  if (r) {
+    h += '<div style="color:var(--sub);font-size:14px;margin-bottom:14px">' + (r.sent ? '会社に送信済みです。' : 'まだ送信していません。事務所のWi-Fiにつながると自動で送ります。') + '</div>'
+      + '<dl><dt>日付</dt><dd>' + jdate(r.date) + '</dd><dt>時間</dt><dd>' + esc(r.start) + '〜' + esc(r.end) + '</dd><dt>担当者</dt><dd>' + esc(r.staff || '－') + '</dd>'
+      + '<dt>作業</dt><dd>' + r.done.length + ' / ' + (r.done.length + r.undone.length) + ' 件</dd><dt>写真</dt><dd>' + r.photoCount + ' 枚</dd></dl>';
+  }
+  h += '</div><div class="center"><button class="link" data-a="again">追加で記録する</button></div>';
+  return h;
+}
+
+/* ---------- 送信 ---------- */
+function showBar(type, text, tap) { const b = $('sync'); b.className = 'bar ' + type + (tap ? ' tap' : ''); b.textContent = text; }
+function renderSync() {
+  const n = queue.filter(x => !x.sent).length;
+  if (syncing) showBar('ok', '送信中…（' + n + '件）');
+  else if (n && syncErr) showBar('warn', '送信できませんでした（' + syncErr + '）。未送信 ' + n + '件 ― タップでもう一度送る', true);
+  else if (n) showBar('warn', '未送信 ' + n + '件 ― 事務所のWi-Fiにつながると自動で送ります（タップで今すぐ送る）', true);
+  else if (lastSync) showBar('ok', lastSync);
+  else $('sync').className = 'bar hide';
+}
+
+async function api(fn, args, ms) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), ms || 90000);
+  try {
+    const r = await fetch(GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args }), redirect: 'follow', signal: ctl.signal });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || 'エラー');
+    return j.data;
+  } finally { clearTimeout(timer); }
+}
+
+async function sync() {
+  if (syncing || !queue.some(x => !x.sent)) return;
+  syncing = true; syncErr = ''; renderSync();
+  let sent = 0;
+  for (const r of queue) {
+    if (r.sent) continue;
+    try {
+      await api('saveRecord', { id: r.id, date: r.date, staff: r.staff, start: r.start, end: r.end, done: r.done, undone: r.undone, notes: r.notes, memo: r.memo, photos: r.photos, savedAt: r.savedAt });
+      r.sent = true; r.photos = []; sent++;
+      await kset('queue', queue);
+    } catch (e) { if (e && e.name === 'Error') syncErr = e.message; break; } // 電波がない・途中で切れた → 次の機会に送る
+  }
+  syncing = false;
+  if (sent) {
+    lastSync = sent + '件を会社に送信しました';
+    const old = queue.filter(x => x.sent).slice(0, -30);
+    queue = queue.filter(x => !old.includes(x));
+    await kset('queue', queue).catch(() => {});
+  }
+  render();
+}
+
+async function loadConfig() {
+  try {
+    const c = await api('getConfig', {}, 20000);
+    if (!c || !c.tasks || !c.tasks.length) return;
+    const next = Object.assign({}, DEF, c);
+    if (JSON.stringify(next) === JSON.stringify(cfg)) return;
+    cfg = next; ls.set('vv_cfg', cfg);
+    if (view === 'start') { draft = newDraft(); render(); }
+  } catch (e) {}
+}
+
+/* ---------- 写真（小さくして保存） ---------- */
+function shrink(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      res(c.toDataURL('image/jpeg', 0.72));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('写真を読み込めませんでした')); };
+    img.src = url;
+  });
+}
+
+/* ---------- 操作 ---------- */
+async function submit() {
+  if (!draft.end) draft.end = hm(new Date());
+  const names = Object.keys(draft.tasks);
+  const rec = {
+    id: draft.id, date: draft.date, staff: draft.staff, start: draft.start, end: draft.end,
+    done: names.filter(t => draft.tasks[t]), undone: names.filter(t => !draft.tasks[t]),
+    notes: draft.notes, memo: draft.memo.trim(), photos: draft.photos, photoCount: draft.photos.length,
+    savedAt: ymd(new Date()) + ' ' + hm(new Date()), sent: false
+  };
+  queue.push(rec);
+  try { await kset('queue', queue); } catch (e) { queue.pop(); storeErr(); return; }
+  await kdel('draft').catch(() => {});
+  draft = null; askConfirm = false; view = 'done';
+  render(); window.scrollTo(0, 0);
+  sync();
+}
+
+document.addEventListener('click', e => {
+  if (e.target.closest('#sync.tap')) { sync(); return; }
+  const el = e.target.closest('[data-a]'); if (!el) return;
+  const a = el.dataset.a, i = +el.dataset.i;
+  if (a === 'start') {
+    if (!draft.staff) { const s = $('staff'); s.focus(); s.style.borderColor = 'var(--warn)'; return; }
+    draft.date = ymd(new Date()); draft.start = hm(new Date()); view = 'form'; saveDraft(); render(); window.scrollTo(0, 0);
+  } else if (a === 'task') {
+    const t = Object.keys(draft.tasks)[i]; draft.tasks[t] = !draft.tasks[t]; saveDraft(); render();
+  } else if (a === 'note') {
+    const n = cfg.noteTypes[i], k = draft.notes.indexOf(n); if (k >= 0) draft.notes.splice(k, 1); else draft.notes.push(n); saveDraft(); render();
+  } else if (a === 'delphoto') {
+    draft.photos.splice(i, 1); saveDraft(); render();
+  } else if (a === 'submit') {
+    const err = $('err');
+    if (!draft.staff) { err.textContent = '担当者を入れてください。'; err.classList.remove('hide'); return; }
+    if (!draft.start) { err.textContent = '開始の時刻を入れてください。'; err.classList.remove('hide'); return; }
+    if (Object.values(draft.tasks).some(v => !v)) { askConfirm = true; render(); window.scrollTo(0, document.body.scrollHeight); return; }
+    submit();
+  } else if (a === 'submit2') { submit(); }
+  else if (a === 'back') { askConfirm = false; render(); }
+  else if (a === 'again') { draft = newDraft(); view = 'start'; render(); }
+});
+
+function onField(e) {
+  const f = e.target.dataset && e.target.dataset.f; if (!f || !draft) return;
+  draft[f] = e.target.value;
+  if (f === 'staff') ls.set('vv_staff', draft.staff);
+  if (view === 'form') saveDraft();
+}
+document.addEventListener('input', onField);
+document.addEventListener('change', onField);
+
+document.addEventListener('change', async e => {
+  const kind = e.target.dataset && e.target.dataset.kind; if (!kind || !e.target.files || !e.target.files[0]) return;
+  if (draft.photos.length >= 12) { showBar('warn', '写真は1回の報告で12枚までです。'); return; }
+  try { draft.photos.push({ kind: kind, data: await shrink(e.target.files[0]) }); await kset('draft', draft); }
+  catch (err) { showBar('warn', '写真を保存できませんでした。もう一度撮ってください。'); }
+  render();
+});
+
+window.addEventListener('online', sync);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { sync(); if (view !== 'form') { if (view === 'done' && !queue.some(x => x.date === ymd(new Date()))) { draft = newDraft(); view = 'start'; } render(); } } });
+
+/* ---------- 起動 ---------- */
+(async function init() {
+  try { queue = (await kget('queue')) || []; draft = (await kget('draft')) || null; } catch (e) { storeErr(); }
+  const today = ymd(new Date());
+  if (draft && draft.start) view = 'form';
+  else if (queue.some(x => x.date === today)) { draft = null; view = 'done'; }
+  else { draft = newDraft(); view = 'start'; }
+  render();
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  sync();
+  loadConfig();
+})();
+</script>
+</body>
+</html>

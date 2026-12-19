@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>ヴァンヴェール清掃 管理</title>
+<meta name="apple-mobile-web-app-title" content="清掃管理">
+<meta name="theme-color" content="#1f6f5c">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--main:#1f6f5c;--main-d:#17574a;--bg:#f4f6f5;--line:#d9dfdc;--text:#1d2925;--sub:#62706b;--warn:#b4541a;--warn-bg:#fdf1e7;--ok-bg:#e6f3ee}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;font-size:16px;line-height:1.5}
+header{background:var(--main);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 16px 0}
+header h1{margin:0 0 10px;font-size:18px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.top input{flex:1;border:0;border-radius:10px;padding:9px 12px;font:inherit;min-height:42px;background:#fff;color:var(--text)}
+.tabs{display:flex}
+.tabs button{flex:1;border:0;background:none;color:#cfe5dd;font:inherit;font-size:15px;font-weight:700;padding:10px 4px;border-bottom:3px solid transparent;cursor:pointer}
+.tabs button.on{color:#fff;border-bottom-color:#fff}
+main{padding:12px 12px calc(env(safe-area-inset-bottom) + 28px);max-width:640px;margin:0 auto}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.card h2{margin:0 0 10px;font-size:15px;color:var(--main-d)}
+.bar{border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:14px;border:1px solid transparent}
+.bar.warn{background:var(--warn-bg);color:var(--warn);border-color:#f1d2b8}
+.bar.ok{background:var(--ok-bg);color:var(--main-d);border-color:#c5e2d7}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.sum div{background:var(--bg);border-radius:10px;padding:8px 2px}
+.sum b{display:block;font-size:22px;line-height:1.2}
+.sum span{font-size:12px;color:var(--sub)}
+.sum .ng b{color:var(--warn)}
+.day{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.day:first-child{border-top:0;padding-top:0}
+.day .d{flex:0 0 86px;font-weight:700}
+.day .b{flex:1;min-width:0;font-size:14px}
+.st{display:inline-block;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:700}
+.st.done{background:var(--ok-bg);color:var(--main-d)}.st.miss{background:var(--warn-bg);color:var(--warn)}.st.plan{background:#eceeed;color:var(--sub)}
+.note{color:var(--sub);font-size:13px;word-break:break-all}
+a{color:var(--main)}
+button,select,input,textarea{font:inherit;color:inherit}
+label.f{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
+select,input[type=text],input[type=date],input[type=number],input[type=email],input[type=password],textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;font-size:16px;min-height:44px}
+textarea{min-height:240px;resize:vertical;line-height:1.6}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{display:block;width:100%;border:0;border-radius:12px;background:var(--main);color:#fff;font-size:17px;font-weight:700;padding:14px;cursor:pointer;margin-top:14px;text-align:center;text-decoration:none}
+.btn:disabled{opacity:.5}
+.btn.sub{background:#fff;color:var(--main);border:1.5px solid var(--main)}
+.mini{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 10px;font-size:13px;cursor:pointer;white-space:nowrap}
+.mini.caution{background:var(--warn);border-color:var(--warn);color:#fff}
+.spot{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.spot:first-child{border-top:0;padding-top:0}
+.spot .b{flex:1;min-width:0}
+.hide{display:none!important}
+.load{text-align:center;color:var(--sub);padding:30px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>ヴァンヴェール清掃 管理</h1>
+  <div class="top"><input type="month" id="ym" aria-label="対象月"></div>
+  <div class="tabs">
+    <button data-tab="list" class="on">実施一覧</button>
+    <button data-tab="spot">スポット作業</button>
+    <button data-tab="report">月次報告書</button>
+  </div>
+</header>
+<main>
+  <div id="msg" class="bar hide"></div>
+  <div id="app"><div class="load">読み込み中…</div></div>
+</main>
+<script>
+'use strict';
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbwIRKUpdezy3U9Ur8QAk3GEgCi150c1b8feOgKiB6UtykrcwNELYCh9dKeYs6c-4VMP/exec';
+const WD = '日月火水木金土';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const p2 = n => String(n).padStart(2, '0');
+const toD = s => { const p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); };
+const jdate = s => { const d = toD(s); return (d.getMonth() + 1) + '/' + d.getDate() + '（' + WD[d.getDay()] + '）'; };
+
+let tab = 'list', data = null, report = null, pdfUrl = '', delId = '', busy = false, needPw = false;
+
+async function api(fn, args) {
+  const r = await fetch(GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args }), redirect: 'follow' });
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || 'エラー');
+  return j.data;
+}
+function msg(type, text) { const m = $('msg'); if (!text) { m.className = 'bar hide'; return; } m.className = 'bar ' + type; m.textContent = text; }
+function fail(e) { busy = false; msg('warn', e && e.name === 'Error' ? e.message : '通信できませんでした。ネットの接続を確かめてください。'); render(); }
+
+async function load() {
+  data = null; report = null; delId = ''; needPw = false; msg(); render();
+  try { data = await api('getMonth', { ym: $('ym').value }); render(); } catch (e) { fail(e); }
+}
+
+function render() {
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  const app = $('app');
+  if (!data) { app.innerHTML = '<div class="load">読み込み中…</div>'; return; }
+  app.innerHTML = tab === 'list' ? listHtml() : tab === 'spot' ? spotHtml() : reportHtml();
+}
+
+/* ---------- 実施一覧 ---------- */
+function listHtml() {
+  const byDate = {}; data.records.forEach(r => (byDate[r.date] = byDate[r.date] || []).push(r));
+  const plan = {}; data.schedule.forEach(s => plan[s.date] = s);
+  const dates = [...new Set(Object.keys(byDate).concat(Object.keys(plan)))].sort();
+  const doneDays = Object.keys(byDate).length;
+  const missed = data.schedule.filter(s => !byDate[s.date] && s.date < data.today).length;
+  let h = '<div class="card"><div class="sum">'
+    + '<div><b>' + data.schedule.length + '</b><span>予定</span></div>'
+    + '<div><b>' + doneDays + '</b><span>実施</span></div>'
+    + '<div class="' + (missed ? 'ng' : '') + '"><b>' + missed + '</b><span>未実施</span></div>'
+    + '<div class="' + (doneDays > data.cap ? 'ng' : '') + '"><b>' + data.cap + '</b><span>上限</span></div></div>'
+    + (doneDays > data.cap ? '<div class="bar warn" style="margin:10px 0 0">実施日数が月の上限（当月日数−8日）を超えています。</div>' : '') + '</div>';
+  h += '<div class="card">';
+  if (!dates.length) h += '<div class="note">この月の予定・記録はありません。</div>';
+  dates.forEach(d => {
+    const recs = byDate[d] || [], p = plan[d];
+    let b = '';
+    if (recs.length) {
+      recs.forEach(r => {
+        b += '<div><span class="st done">実施</span> ' + esc(r.start) + '〜' + esc(r.end) + '　' + esc(r.staff) + (p ? '' : '　<span class="note">予定外</span>') + '</div>';
+        if (r.undone) b += '<div class="note" style="color:var(--warn)">未実施：' + esc(r.undone) + '</div>';
+        const n = [r.notes, r.memo].filter(x => x).join('／');
+        if (n) b += '<div class="note">' + esc(n) + '</div>';
+        if (r.folder) b += '<div class="note"><a href="' + esc(r.folder) + '" target="_blank" rel="noopener">写真 ' + esc(r.photos) + '枚</a></div>';
+      });
+    } else if (d < data.today) b = '<span class="st miss">未実施</span>';
+    else b = '<span class="st plan">予定</span>';
+    if (p && p.from) b += '<div class="note">' + jdate(p.from) + 'の振替</div>';
+    h += '<div class="day"><div class="d">' + jdate(d) + '</div><div class="b">' + b + '</div></div>';
+  });
+  return h + '</div>';
+}
+
+/* ---------- スポット作業 ---------- */
+function spotHtml() {
+  const ym = data.ym, def = data.today.slice(0, 7) === ym ? data.today : ym + '-01';
+  let h = '<div class="card"><h2>スポット作業を記録する</h2>'
+    + '<div class="row2"><div><label class="f" for="sd">日付</label><input type="date" id="sd" value="' + def + '"></div>'
+    + '<div><label class="f" for="st">種類</label><select id="st">' + data.spotTypes.map(t => '<option>' + esc(t) + '</option>').join('') + '</select></div></div>'
+    + '<div class="row2"><div><label class="f" for="sq">数量</label><input type="number" id="sq" value="1" min="1" max="99" inputmode="numeric"></div>'
+    + '<div><label class="f" for="sc">実費（円・あれば）</label><input type="number" id="sc" min="0" inputmode="numeric"></div></div>'
+    + '<label class="f" for="sm">メモ</label><input type="text" id="sm" autocomplete="off">'
+    + '<button class="btn" data-a="addspot"' + (busy ? ' disabled' : '') + '>記録する</button></div>';
+  h += '<div class="card"><h2>' + (+ym.slice(5)) + '月のスポット作業</h2>';
+  if (!data.spots.length) h += '<div class="note">記録はありません。</div>';
+  data.spots.forEach(s => {
+    h += '<div class="spot"><div class="b"><b>' + jdate(s.date) + '</b>　' + esc(s.type) + ' × ' + esc(s.qty)
+      + (s.cost ? '　実費 ' + Number(s.cost).toLocaleString() + '円' : '') + (s.memo ? '<div class="note">' + esc(s.memo) + '</div>' : '') + '</div>'
+      + (delId === s.id ? '<button class="mini caution" data-a="delspot2" data-id="' + esc(s.id) + '">本当に削除</button>' : '<button class="mini" data-a="delspot" data-id="' + esc(s.id) + '">削除</button>') + '</div>';
+  });
+  return h + '</div>';
+}
+
+/* ---------- 月次報告書 ---------- */
+function reportHtml() {
+  const m = +data.ym.slice(5);
+  if (!report) {
+    return '<div class="card"><h2>' + m + '月分の報告書</h2>'
+      + '<div class="note">実施記録 ' + data.records.length + '件、スポット作業 ' + data.spots.length + '件から、文字だけのPDFを作ります。</div>'
+      + sentHtml(data.sent)
+      + '<button class="btn" data-a="make"' + (busy ? ' disabled' : '') + '>' + (busy ? '作成中…' : '月次報告書を作る') + '</button></div>';
+  }
+  let h = '<div class="card"><h2>1. PDFを確認する</h2><div class="note">' + esc(report.name) + '</div>'
+    + '<a class="btn sub" href="' + pdfUrl + '" target="_blank" rel="noopener">PDFを開く</a></div>';
+  h += '<div class="card"><h2>2. メールで送る</h2>' + sentHtml(report.sent)
+    + '<label class="f" for="to">宛先</label><input type="email" id="to" value="' + esc(report.to) + '" autocomplete="off" multiple>'
+    + '<label class="f" for="cc">CC（なければ空欄）</label><input type="email" id="cc" value="' + esc(report.cc) + '" autocomplete="off" multiple>'
+    + '<label class="f" for="subj">件名</label><input type="text" id="subj" value="' + esc(report.subject) + '">'
+    + '<label class="f" for="body">本文</label><textarea id="body">' + esc(report.body) + '</textarea>'
+    + '<div class="note" style="margin-top:8px">差出人は永島さんの会社のアドレス、添付は上のPDFです。</div>';
+  if (needPw) h += '<label class="f" for="pw">送信パスワード</label><input type="password" id="pw" inputmode="numeric" autocomplete="off">';
+  h += '<button class="btn" data-a="send"' + (busy ? ' disabled' : '') + '>' + (busy ? '送信中…' : '送信する') + '</button></div>';
+  return h;
+}
+function sentHtml(sent) {
+  return sent && sent.length ? '<div class="bar ok" style="margin:10px 0 0">この月の報告書は送信済みです（' + sent.map(s => esc(s.at.slice(5, 16).replace('-', '/')) + ' → ' + esc(s.to)).join('、') + '）</div>' : '';
+}
+function keepForm() { ['to', 'cc', 'subj', 'body'].forEach(k => { const el = $(k); if (el && report) report[k === 'subj' ? 'subject' : k] = el.value; }); }
+
+/* ---------- 操作 ---------- */
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-tab]');
+  if (t) { tab = t.dataset.tab; delId = ''; msg(); render(); return; }
+  const el = e.target.closest('[data-a]'); if (!el || busy) return;
+  const a = el.dataset.a;
+  try {
+    if (a === 'addspot') {
+      const args = { date: $('sd').value, type: $('st').value, qty: $('sq').value, cost: $('sc').value, memo: $('sm').value };
+      busy = true; msg(); render();
+      await api('saveSpot', args);
+      data = await api('getMonth', { ym: data.ym }); busy = false; msg('ok', 'スポット作業を記録しました。'); render();
+    } else if (a === 'delspot') { delId = el.dataset.id; render(); }
+    else if (a === 'delspot2') {
+      busy = true; await api('deleteSpot', { id: el.dataset.id });
+      data = await api('getMonth', { ym: data.ym }); busy = false; delId = ''; msg('ok', '削除しました。'); render();
+    } else if (a === 'make') {
+      busy = true; msg(); render();
+      report = await api('makeReport', { ym: data.ym });
+      const bin = atob(report.b64), u8 = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      if (pdfUrl) URL.revokeObjectURL(pdfUrl);
+      pdfUrl = URL.createObjectURL(new Blob([u8], { type: 'application/pdf' }));
+      busy = false; needPw = false; render();
+    } else if (a === 'send') {
+      keepForm();
+      let pw = sessionStorage.getItem('vv_pw') || '';
+      if (needPw) pw = $('pw').value;
+      if (!pw) { needPw = true; render(); $('pw').focus(); return; }
+      if (!report.to.trim()) { msg('warn', '宛先を入れてください。'); return; }
+      busy = true; msg(); render();
+      try {
+        const r = await api('sendReport', { ym: data.ym, to: report.to, cc: report.cc, subject: report.subject, body: report.body, pw: pw });
+        sessionStorage.setItem('vv_pw', pw);
+        busy = false; report = null; needPw = false;
+        data = await api('getMonth', { ym: data.ym });
+        msg('ok', '送信しました（' + r.to + '）。'); render(); window.scrollTo(0, 0);
+      } catch (err) {
+        if (err && /パスワード/.test(err.message)) { sessionStorage.removeItem('vv_pw'); needPw = true; }
+        throw err;
+      }
+    }
+  } catch (err) { fail(err); window.scrollTo(0, 0); }
+});
+
+$('ym').addEventListener('change', load);
+(function init() {
+  const d = new Date();
+  $('ym').value = d.getFullYear() + '-' + p2(d.getMonth() + 1);
+  load();
+})();
+</script>
+</body>
+</html>
